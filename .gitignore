@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+.claude/
+.AppleDouble
+.LSOverride
+
+# IDE
+.vscode/
+.idea/
+
+# Build artifacts
+*.o
+*.a
+*.elf
+*.bin
+*.hex

@@ -1,0 +1,563 @@
+# Enterococci Water Quality Monitoring Dashboard
+# Home Assistant Lovelace UI configuration
+#
+# To use this dashboard:
+# 1. Go to Home Assistant → Settings → Dashboards
+# 2. Create a new dashboard or edit existing
+# 3. Click "Edit Dashboard" → Three dots → "Raw configuration editor"
+# 4. Paste this content
+#
+# Required custom cards (install via HACS):
+# - mushroom (lovelace-mushroom)
+# - card-mod (lovelace-card-mod)
+# - vertical-stack-in-card
+
+title: Water Bacteria Lab
+views:
+  - title: Water Bacteria Lab
+    path: water_lab
+    icon: mdi:flask-outline
+    badges: []
+    panel: true
+    card_mod:
+      style: |
+        :host {
+          background: linear-gradient(180deg, #e9f6ff 0%, #c6efff 45%, #9fdbff 100%) !important;
+        }
+    cards:
+      - type: vertical-stack
+        card_mod:
+          style: |
+            ha-card {
+              background: transparent !important;
+              border: none !important;
+              box-shadow: none !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              gap: 0 !important;
+            }
+        cards:
+          - type: custom:mushroom-title-card
+            title: 🌊 Water Bacteria Lab
+            subtitle: Edge AI enterococci monitoring for beaches • Edge Impulse Hackathon 2025
+            alignment: center
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(130deg, #1E5FBD 0%, #2B8CFF 55%, #5DC4FF 100%) !important;
+                  border-radius: 22px;
+                  box-shadow: 0 14px 36px rgba(0, 114, 255, 0.35);
+                  border: 1px solid rgba(255,255,255,0.22);
+                  margin: 4px 0 !important;
+                  padding: 18px 20px 16px !important;
+                  --title-font-size: 42px !important;
+                  --title-font-weight: 900 !important;
+                  --title-line-height: 1.1 !important;
+                  --title-color: white !important;
+                  --subtitle-font-size: 15px !important;
+                  --subtitle-font-weight: 600 !important;
+                  --subtitle-line-height: 1.2 !important;
+                  --subtitle-color: rgba(255,255,255,0.92) !important;
+                  --primary-text-color: white !important;
+                  --secondary-text-color: rgba(255,255,255,0.92) !important;
+                  color: white !important;
+                }
+          - type: custom:mushroom-title-card
+            title: >-
+              🕒 Last update: {{
+              as_local((expand('sensor.water_temp','sensor.ambient_temp','sensor.ph_sensor','sensor.turbidity','sensor.tds','sensor.enterococcus_classification')
+              | map(attribute='last_changed') | list |
+              max)).strftime('%H:%M:%S') }}
+            alignment: center
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #0B4FE0 0%, #15B8FF 70%, #42E0FF 100%) !important;
+                  border-radius: 18px;
+                  box-shadow: 0 10px 28px rgba(8, 97, 255, 0.25);
+                  border: 1px solid rgba(255,255,255,0.12);
+                  padding: 10px 18px !important;
+                  --title-font-size: 20px !important;
+                  --title-font-weight: 600 !important;
+                  --title-line-height: 1.3 !important;
+                  --title-color: white !important;
+                  --primary-text-color: white !important;
+                  color: white !important;
+                  margin: 4px 0 !important;
+                }
+          - type: custom:vertical-stack-in-card
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #0F6BF0 0%, #24C5FF 55%, #7BF3FF 100%);
+                  border-radius: 22px;
+                  padding: 4px !important;
+                  box-shadow: 0 14px 36px rgba(0, 114, 255, 0.35);
+                  border: 1px solid rgba(255,255,255,0.22);
+                  margin: 4px 0 !important;
+                }
+            cards:
+              - type: custom:mushroom-title-card
+                title: 🏊‍♂️ Water quality
+                subtitle: Real-time enterococci inference on the remote Edge AI node
+                alignment: center
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      padding: 8px 0px 4px !important;
+                      --title-font-size: 32px !important;
+                      --title-font-weight: 800 !important;
+                      --title-line-height: 1.2 !important;
+                      --title-color: white !important;
+                      --subtitle-font-size: 16px !important;
+                      --subtitle-font-weight: 500 !important;
+                      --subtitle-color: rgba(255,255,255,0.9) !important;
+                    }
+              - type: custom:mushroom-template-card
+                primary: ''
+                secondary: ''
+                icon: ''
+                layout: vertical
+                entity: sensor.enterococcus_classification
+                tap_action:
+                  action: more-info
+                card_mod:
+                  style: |
+                    {% set classification = states('sensor.enterococcus_classification') %}
+                    {% set confidence = states('sensor.classification_confidence') %}
+                    {% set last = states.sensor.enterococcus_classification.last_changed %}
+                    {% if classification == 'safe' %}
+                      {% set headline = '🛡️ Enterococci status: Safe' %}
+                    {% elif classification == 'unsafe' %}
+                      {% set headline = '🚨 Enterococci status: Unsafe' %}
+                    {% else %}
+                      {% set headline = '🔍 Prediction unknown' %}
+                    {% endif %}
+                    {% if classification == 'safe' %}
+                      {% set subtitle = 'Water is recommended for swimming' %}
+                    {% elif classification == 'unsafe' %}
+                      {% set subtitle = 'Avoid entering the water until conditions improve' %}
+                    {% else %}
+                      {% set subtitle = 'Awaiting edge AI inference' %}
+                    {% endif %}
+                    ha-card {
+                      background:
+                        {% if classification == 'safe' %}
+                          linear-gradient(145deg, rgba(0, 230, 118, 0.95), rgba(76, 175, 80, 0.9));
+                        {% elif classification == 'unsafe' %}
+                          linear-gradient(145deg, rgba(255, 23, 68, 0.95), rgba(244, 67, 54, 0.9));
+                        {% else %}
+                          linear-gradient(145deg, rgba(0, 98, 209, 0.92), rgba(15, 157, 255, 0.88));
+                        {% endif %} !important;
+                      border: none !important;
+                      box-shadow: {% if classification not in ['unavailable', 'unknown', ''] %}
+                        {% if classification == 'safe' %}
+                          inset 0 0 0 8px rgba(0, 230, 118, 1),
+                          inset 0 0 20px rgba(0, 230, 118, 0.4),
+                          0 0 40px rgba(0, 230, 118, 0.9),
+                          0 0 80px rgba(0, 230, 118, 0.6),
+                          0 32px 70px rgba(0, 230, 118, 0.6);
+                        {% elif classification == 'unsafe' %}
+                          inset 0 0 0 8px rgba(255, 23, 68, 1),
+                          inset 0 0 20px rgba(255, 23, 68, 0.4),
+                          0 0 40px rgba(255, 23, 68, 0.9),
+                          0 0 80px rgba(255, 23, 68, 0.6),
+                          0 32px 70px rgba(255, 23, 68, 0.6);
+                        {% else %}
+                          inset 0 0 0 8px rgba(255, 255, 255, 1),
+                          inset 0 0 20px rgba(255, 255, 255, 0.3),
+                          0 0 45px rgba(45, 140, 255, 1),
+                          0 0 90px rgba(45, 140, 255, 0.7),
+                          0 32px 70px rgba(10, 94, 190, 0.8);
+                        {% endif %}
+                      {% else %}
+                        inset 0 0 0 8px rgba(255, 255, 255, 1),
+                        inset 0 0 20px rgba(255, 255, 255, 0.3),
+                        0 0 45px rgba(45, 140, 255, 1),
+                        0 0 90px rgba(45, 140, 255, 0.7),
+                        0 32px 70px rgba(10, 94, 190, 0.8);
+                      {% endif %} !important;
+                      padding: 36px 90px !important;
+                      border-radius: 70px !important;
+                      color: white !important;
+                      min-height: 150px !important;
+                      position: relative;
+                      overflow: hidden;
+                      margin-bottom: 12px !important;
+                    }
+                    ha-card mushroom-state-info,
+                    ha-card mushroom-shape-icon {
+                      display: none !important;
+                    }
+                    ha-card::after {
+                      content: "{{ headline }}";
+                      position: absolute;
+                      top: 45%;
+                      left: 50%;
+                      transform: translate(-50%, -50%);
+                      font-size: clamp(1.6rem, 2.5vw, 2.9rem);
+                      font-weight: 800;
+                      text-transform: none;
+                      letter-spacing: 0.015em;
+                      text-align: center;
+                      width: calc(100% - 180px);
+                      text-shadow: 0 12px 28px rgba(0,0,0,0.4);
+                      pointer-events: none;
+                    }
+                    {% if subtitle != '' %}
+                    ha-card::before {
+                      content: "{{ subtitle }}";
+                      position: absolute;
+                      top: calc(45% + 38px);
+                      left: 50%;
+                      transform: translate(-50%, -50%);
+                      font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+                      font-weight: 600;
+                      letter-spacing: 0.05em;
+                      text-transform: none;
+                      text-align: center;
+                      width: calc(100% - 180px);
+                      opacity: 0.85;
+                      pointer-events: none;
+                    }
+                    {% else %}
+                    ha-card::before {
+                      content: '';
+                    }
+                    {% endif %}
+              - type: custom:vertical-stack-in-card
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      padding: 0 !important;
+                      margin: 4px 0 !important;
+                    }
+                cards:
+                  - type: custom:mushroom-title-card
+                    title: 📊 Inference confidence
+                    alignment: center
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background: transparent !important;
+                          box-shadow: none !important;
+                          border: none !important;
+                          padding: 8px 0 4px !important;
+                          --title-font-size: clamp(1.3rem, 2vw, 1.6rem) !important;
+                          --title-font-weight: 700 !important;
+                          --title-color: white !important;
+                        }
+                  - type: custom:mushroom-template-card
+                    entity: sensor.classification_confidence
+                    primary: ''
+                    secondary: ''
+                    icon: ''
+                    layout: vertical
+                    tap_action:
+                      action: more-info
+                    card_mod:
+                      style: |
+                        {% set classification = states('sensor.enterococcus_classification') %}
+                        {% set confidence = states('sensor.classification_confidence') | float(0) %}
+                        {% if confidence >= 75 %}
+                          {% set conf_label = '🎯 High confidence' %}
+                        {% elif confidence >= 50 %}
+                          {% set conf_label = '⚠️ Medium confidence' %}
+                        {% else %}
+                          {% set conf_label = '⚡ Low confidence' %}
+                        {% endif %}
+                        {% if classification == 'safe' %}
+                          {% set conf_color = 'rgba(0, 230, 118, 0.95)' %}
+                          {% set conf_color_rgb = '0, 230, 118' %}
+                        {% elif classification == 'unsafe' %}
+                          {% set conf_color = 'rgba(255, 23, 68, 0.95)' %}
+                          {% set conf_color_rgb = '255, 23, 68' %}
+                        {% else %}
+                          {% set conf_color = 'rgba(0, 98, 209, 0.92)' %}
+                          {% set conf_color_rgb = '0, 98, 209' %}
+                        {% endif %}
+                        ha-card {
+                          background: {{ conf_color }} !important;
+                          border: none !important;
+                          box-shadow:
+                            0 0 35px rgba({{ conf_color_rgb }}, 0.85),
+                            0 0 70px rgba({{ conf_color_rgb }}, 0.55),
+                            0 28px 60px rgba({{ conf_color_rgb }}, 0.5) !important;
+                          padding: 32px 80px !important;
+                          border-radius: 60px !important;
+                          color: white !important;
+                          min-height: 130px !important;
+                          position: relative;
+                          overflow: hidden !important;
+                          margin-top: 8px !important;
+                          transition: background 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+                                      box-shadow 0.6s cubic-bezier(0.4, 0, 0.2, 1) !important;
+                          will-change: background, box-shadow;
+                          clip-path: inset(0 round 60px);
+                        }
+                        ha-card::after,
+                        ha-card::before {
+                          border-radius: 60px;
+                        }
+                        ha-card mushroom-state-info,
+                        ha-card mushroom-shape-icon {
+                          display: none !important;
+                        }
+                        ha-card::after {
+                          content: "{{ confidence | round(1) }}%";
+                          position: absolute;
+                          top: 42%;
+                          left: 50%;
+                          transform: translate(-50%, -50%);
+                          font-size: clamp(2.2rem, 3.5vw, 3.5rem);
+                          font-weight: 900;
+                          text-transform: none;
+                          letter-spacing: 0.02em;
+                          text-align: center;
+                          width: calc(100% - 160px);
+                          text-shadow: 0 10px 24px rgba(0,0,0,0.35);
+                          pointer-events: none;
+                          transition: opacity 0.3s ease;
+                        }
+                        ha-card::before {
+                          content: "{{ conf_label }}";
+                          position: absolute;
+                          top: calc(42% + 42px);
+                          left: 50%;
+                          transform: translate(-50%, -50%);
+                          font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+                          font-weight: 700;
+                          letter-spacing: 0.06em;
+                          text-transform: none;
+                          text-align: center;
+                          width: calc(100% - 160px);
+                          opacity: 0.9;
+                          pointer-events: none;
+                          transition: opacity 0.3s ease;
+                        }
+          - type: custom:vertical-stack-in-card
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(140deg, #38C0FF 0%, #6EDBFF 45%, #B3F1FF 100%);
+                  --primary-text-color: white;
+                  --secondary-text-color: rgba(255,255,255,0.85);
+                  border-radius: 32px;
+                  padding: 20px 20px 24px !important;
+                  box-shadow: 0 32px 60px rgba(0, 114, 255, 0.45);
+                  border: 1px solid rgba(255,255,255,0.18);
+                  margin: 4px 0 !important;
+                }
+                ha-card .card-header {
+                  display: none;
+                }
+            cards:
+              - type: custom:mushroom-title-card
+                title: 📡 Edge device sensors
+                subtitle: Live telemetry from the remote Edge AI node feeding enterococci inference
+                alignment: center
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent !important;
+                      border: none !important;
+                      box-shadow: none !important;
+                      padding: 0 0 18px !important;
+                      --title-font-size: clamp(1.6rem, 3vw, 2.3rem) !important;
+                      --title-font-weight: 800 !important;
+                      --title-color: white !important;
+                      --subtitle-font-size: clamp(0.95rem, 1.8vw, 1.1rem) !important;
+                      --subtitle-color: rgba(255,255,255,0.85) !important;
+                      --subtitle-font-weight: 500 !important;
+                    }
+              - type: grid
+                columns: 5
+                square: false
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: transparent;
+                      box-shadow: none;
+                    }
+                    #root {
+                      grid-gap: 18px !important;
+                      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important;
+                      align-items: stretch;
+                    }
+                cards:
+                  - type: gauge
+                    entity: sensor.water_temp
+                    name: Water temp
+                    unit: °C
+                    min: 0
+                    max: 50
+                    severity:
+                      green: 0
+                      yellow: 30
+                      red: 40
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background: linear-gradient(145deg, rgba(0, 98, 209, 0.9), rgba(15, 157, 255, 0.85));
+                          border-radius: 26px;
+                          color: white;
+                          --gauge-color: #00f5ff;
+                          height: 150px;
+                          padding: 14px 16px 18px;
+                          text-align: center;
+                          box-shadow: 0 20px 40px rgba(10,10,30,0.55);
+                        }
+                        ha-card .name {
+                          font-size: 0.95em;
+                          letter-spacing: 0.03em;
+                          text-align: center;
+                          text-transform: uppercase;
+                          opacity: 0.85;
+                        }
+                        ha-card .value {
+                          font-size: 1.6em;
+                          font-weight: 700;
+                          text-align: center;
+                        }
+                  - type: gauge
+                    entity: sensor.ambient_temp
+                    name: Ambient temp
+                    unit: °C
+                    min: 0
+                    max: 50
+                    severity:
+                      green: 0
+                      yellow: 30
+                      red: 40
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background: linear-gradient(145deg, rgba(0, 98, 209, 0.9), rgba(15, 157, 255, 0.85));
+                          border-radius: 26px;
+                          color: white;
+                          --gauge-color: #ffd740;
+                          height: 150px;
+                          padding: 14px 16px 18px;
+                          text-align: center;
+                          box-shadow: 0 20px 40px rgba(10,10,30,0.55);
+                        }
+                        ha-card .name {
+                          font-size: 0.95em;
+                          letter-spacing: 0.03em;
+                          text-align: center;
+                          text-transform: uppercase;
+                          opacity: 0.85;
+                        }
+                        ha-card .value {
+                          font-size: 1.6em;
+                          font-weight: 700;
+                          text-align: center;
+                        }
+                  - type: gauge
+                    entity: sensor.ph_sensor
+                    name: pH
+                    unit: pH
+                    min: 0
+                    max: 14
+                    severity:
+                      green: 6.5
+                      yellow: 8
+                      red: 9
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background: linear-gradient(145deg, rgba(0, 98, 209, 0.9), rgba(15, 157, 255, 0.85));
+                          border-radius: 26px;
+                          color: white;
+                          --gauge-color: #c77dff;
+                          height: 150px;
+                          padding: 14px 16px 18px;
+                          text-align: center;
+                          box-shadow: 0 20px 40px rgba(10,10,30,0.55);
+                        }
+                        ha-card .name {
+                          font-size: 0.95em;
+                          letter-spacing: 0.03em;
+                          text-align: center;
+                          text-transform: uppercase;
+                          opacity: 0.85;
+                        }
+                        ha-card .value {
+                          font-size: 1.6em;
+                          font-weight: 700;
+                          text-align: center;
+                        }
+                  - type: gauge
+                    entity: sensor.turbidity
+                    name: Turbidity
+                    unit: V
+                    min: 0
+                    max: 5
+                    severity:
+                      green: 0
+                      yellow: 3.5
+                      red: 4.5
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background: linear-gradient(145deg, rgba(0, 98, 209, 0.9), rgba(15, 157, 255, 0.85));
+                          border-radius: 26px;
+                          color: white;
+                          --gauge-color: #5efc82;
+                          height: 150px;
+                          padding: 14px 16px 18px;
+                          text-align: center;
+                          box-shadow: 0 20px 40px rgba(10,10,30,0.55);
+                        }
+                        ha-card .name {
+                          font-size: 0.95em;
+                          letter-spacing: 0.03em;
+                          text-align: center;
+                          text-transform: uppercase;
+                          opacity: 0.85;
+                        }
+                        ha-card .value {
+                          font-size: 1.6em;
+                          font-weight: 700;
+                          text-align: center;
+                        }
+                  - type: gauge
+                    entity: sensor.tds
+                    name: TDS
+                    unit: V
+                    min: 0
+                    max: 3.3
+                    severity:
+                      green: 0
+                      yellow: 2.5
+                      red: 3
+                    card_mod:
+                      style: |
+                        ha-card {
+                          background: linear-gradient(145deg, rgba(0, 98, 209, 0.9), rgba(15, 157, 255, 0.85));
+                          border-radius: 26px;
+                          color: white;
+                          --gauge-color: #ff8a65;
+                          height: 150px;
+                          padding: 14px 16px 18px;
+                          text-align: center;
+                          box-shadow: 0 20px 40px rgba(10,10,30,0.55);
+                        }
+                        ha-card .name {
+                          font-size: 0.95em;
+                          letter-spacing: 0.03em;
+                          text-align: center;
+                          text-transform: uppercase;
+                          opacity: 0.85;
+                        }
+                        ha-card .value {
+                          font-size: 1.6em;
+                          font-weight: 700;
+                          text-align: center;
+                        }

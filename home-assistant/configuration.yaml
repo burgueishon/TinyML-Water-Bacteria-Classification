@@ -1,0 +1,53 @@
+# Home Assistant MQTT Sensor Configuration
+# Add this content to your Home Assistant configuration.yaml file
+#
+# The topic "sensors/water/raw" must match MQTT_TOPIC_RAW in firmware/mqtt-gateway/secrets.h
+
+mqtt:
+  sensor:
+    - name: "Water Temp"
+      state_topic: "sensors/water/raw"
+      unit_of_measurement: "°C"
+      value_template: "{{ value_json.temp_c }}"
+      device_class: temperature
+      unique_id: water_quality_water_temp
+
+    - name: "Ambient Temp"
+      state_topic: "sensors/water/raw"
+      unit_of_measurement: "°C"
+      value_template: "{{ value_json.amb_temp_c }}"
+      device_class: temperature
+      unique_id: water_quality_ambient_temp
+
+    - name: "Turbidity"
+      state_topic: "sensors/water/raw"
+      unit_of_measurement: "V"
+      value_template: "{{ value_json.turb_v }}"
+      unique_id: water_quality_turbidity
+
+    - name: "TDS"
+      state_topic: "sensors/water/raw"
+      unit_of_measurement: "V"
+      value_template: "{{ value_json.tds_v }}"
+      unique_id: water_quality_tds
+
+    - name: "pH Sensor"
+      state_topic: "sensors/water/raw"
+      value_template: "{{ value_json.ph_v }}"
+      unique_id: water_quality_ph
+
+    - name: "Enterococcus Classification"
+      state_topic: "sensors/water/raw"
+      value_template: "{{ value_json.enterococcus_classification | default('unknown') }}"
+      icon: mdi:bacteria
+      unique_id: enterococcus_classification
+      force_update: true
+
+    - name: "Classification Confidence"
+      state_topic: "sensors/water/raw"
+      value_template: "{{ value_json.classification_confidence | float(0) }}"
+      unit_of_measurement: "%"
+      icon: mdi:percent
+      unique_id: classification_confidence
+      state_class: measurement
+      force_update: true
